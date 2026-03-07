@@ -15,6 +15,11 @@ dependencies = [
     "pandas-ta>=0.4.71b0",
     "backtesting>=0.6.5",
     "kaleido>=1.2.0",
+    "fastapi>=0.135.1",
+    "uvicorn[standard]>=0.41.0",
+    "websockets>=16.0",
+    "python-multipart>=0.0.22",
+    "pyyaml>=6.0.0",
 ]
 
 [project.optional-dependencies]

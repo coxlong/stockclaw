@@ -10,6 +10,7 @@
 - **完整回测框架**: 基于 Backtesting.py 的回测支持
 - **可视化工具**: 状态概率热力图、特征分布、仓位变化曲线
 - **CLI 工具**: 命令行工具支持数据下载、模型训练、回测、可视化
+- **Web 界面**: 现代化的 Web 交互界面，支持实时数据查询、模型管理、回测执行和结果可视化
 
 ## 快速开始
 
@@ -30,6 +31,22 @@ uv sync
 ```bash
 pip install pytest pytest-cov
 ```
+
+### Web 界面使用
+
+```bash
+# 启动开发服务器（同时启动前端和后端）
+./scripts/dev.sh
+
+# 或分别启动
+# 后端 API
+uv run uvicorn api.main:app --reload --port 8000
+
+# 前端（在另一个终端）
+cd frontend && pnpm dev
+```
+
+然后访问 http://localhost:3000
 
 ### 命令行使用
 
@@ -85,33 +102,50 @@ results = engine.run_backtest(bt_data, GMMStrategy)
 
 ```
 stockclaw/
+├── api/                     # FastAPI 后端
+│   ├── main.py              # API 入口
+│   ├── routers/             # API 路由
+│   │   ├── data.py          # 数据接口
+│   │   ├── features.py      # 特征计算接口
+│   │   ├── models.py        # 模型管理接口
+│   │   ├── backtest.py      # 回测接口
+│   │   └── websocket.py     # WebSocket 实时推送
+│   ├── models/              # Pydantic 模型
+│   ├── tasks/               # 异步任务队列
+│   └── middleware/          # 中间件
+├── frontend/                # Next.js 前端
+│   ├── app/                 # App Router 页面
+│   │   ├── page.tsx         # 仪表盘
+│   │   ├── data/page.tsx    # 数据查询
+│   │   ├── models/page.tsx  # 模型管理
+│   │   ├── backtest/page.tsx # 回测执行
+│   │   ├── results/page.tsx # 结果展示
+│   │   └── status/page.tsx  # 实时状态
+│   ├── components/          # React 组件
+│   │   ├── layout/          # 布局组件
+│   │   └── ui/              # shadcn/ui 组件
+│   └── lib/                 # 工具函数
+│       └── api.ts           # API 客户端
 ├── config/
 │   └── config.yaml          # 配置文件
-├── strategy/
+├── strategy/                # 核心策略逻辑
 │   ├── adapters/            # 数据适配器
-│   │   ├── data_adapter.py      # AKShare 数据获取
-│   │   └── indicator_adapter.py # 技术指标计算
+│   │   ├── data_adapter.py
+│   │   └── indicator_adapter.py
 │   ├── core/                # 核心策略组件
-│   │   ├── gmm_detector.py      # GMM 状态识别
-│   │   ├── position_manager.py  # 仓位管理
-│   │   ├── trading_rules.py     # 交易规则引擎
-│   │   ├── gmm_strategy.py      # Backtesting.py 策略
-│   │   └── backtest_engine.py   # 回测引擎
-│   ├── utils/               # 工具函数
-│   │   └── visualization.py     # 可视化工具
+│   │   ├── gmm_detector.py
+│   │   ├── position_manager.py
+│   │   ├── trading_rules.py
+│   │   ├── gmm_strategy.py
+│   │   └── backtest_engine.py
+│   ├── utils/
+│   │   └── visualization.py
 │   └── cli.py               # 命令行接口
 ├── tests/                   # 单元测试
-│   ├── test_data_adapter.py
-│   ├── test_indicator_adapter.py
-│   ├── test_gmm_detector.py
-│   ├── test_position_manager.py
-│   ├── test_trading_rules.py
-│   ├── test_gmm_strategy.py
-│   ├── test_backtest_engine.py
-│   ├── test_visualization.py
-│   └── test_integration.py
+├── docs/                    # 文档
+│   ├── web-dashboard.md     # Web 界面文档
+│   └── api-reference.md     # API 参考
 ├── examples/                # 使用示例
-│   └── basic_usage.py
 └── data/                    # 数据缓存目录
 ```
 

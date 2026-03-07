@@ -28,6 +28,33 @@ class BacktestEngine:
         self.backtest_config = self.config.get("backtest", {})
         self.results = None
 
+    def _prepare_data(self, data: pd.DataFrame) -> pd.DataFrame:
+        """Prepare data for backtesting.py by ensuring column names are capitalized.
+
+        Args:
+            data: DataFrame with OHLCV data (lowercase columns)
+
+        Returns:
+            DataFrame with capitalized column names for backtesting.py
+        """
+        df = data.copy()
+
+        # Column mapping from lowercase to capitalized (backtesting.py requirement)
+        column_map = {
+            "open": "Open",
+            "high": "High",
+            "low": "Low",
+            "close": "Close",
+            "volume": "Volume",
+        }
+
+        # Rename columns if they exist
+        for old_name, new_name in column_map.items():
+            if old_name in df.columns:
+                df = df.rename(columns={old_name: new_name})
+
+        return df
+
     def run_backtest(
         self,
         data: pd.DataFrame,
@@ -52,9 +79,12 @@ class BacktestEngine:
         cash = cash or self.backtest_config.get("initial_cash", 100000)
         commission = commission or self.backtest_config.get("commission", 0.0003)
 
+        # Prepare data (capitalize column names for backtesting.py)
+        prepared_data = self._prepare_data(data)
+
         # Create backtest
         bt = Backtest(
-            data,
+            prepared_data,
             strategy_class,
             cash=cash,
             commission=commission,
@@ -89,8 +119,11 @@ class BacktestEngine:
         cash = self.backtest_config.get("initial_cash", 100000)
         commission = self.backtest_config.get("commission", 0.0003)
 
+        # Prepare data (capitalize column names for backtesting.py)
+        prepared_data = self._prepare_data(data)
+
         bt = Backtest(
-            data,
+            prepared_data,
             strategy_class,
             cash=cash,
             commission=commission,

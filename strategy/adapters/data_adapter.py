@@ -1,4 +1,4 @@
-"""Data adapter for AKShare data source"""
+"""Data adapter for AKShare data source (Sina Finance)"""
 
 import os
 from datetime import datetime
@@ -11,7 +11,7 @@ import yaml
 
 
 class DataAdapter:
-    """Adapter for fetching and caching stock/index data from AKShare"""
+    """Adapter for fetching and caching stock/index data from AKShare (Sina Finance)"""
 
     # Column name mapping from AKShare to standardized names
     COLUMN_MAPPING = {
@@ -27,6 +27,33 @@ class DataAdapter:
         "涨跌额": "change",
         "换手率": "turnover",
     }
+
+    @staticmethod
+    def _get_sina_symbol(symbol: str) -> str:
+        """Convert symbol to Sina format (sh000001 or sz000001).
+
+        Args:
+            symbol: Stock code (e.g., "000001", "600000")
+
+        Returns:
+            Sina format symbol (e.g., "sz000001", "sh600000")
+        """
+        # Remove any existing prefix
+        symbol = symbol.lower().replace("sh", "").replace("sz", "")
+
+        # Shanghai stocks: 600xxx, 601xxx, 603xxx, 688xxx (科创板), 000xxx (上证指数)
+        # Shenzhen stocks: 000xxx, 002xxx, 300xxx (创业板)
+        if symbol.startswith("6") or symbol.startswith("688") or symbol.startswith("000") and len(symbol) == 6:
+            # Check if it's an index (000001, 000002, etc. are indices)
+            # For now, assume 000001 is 上证指数 (index), 000002 is Ａ股指数, etc.
+            # Stock codes starting with 000 in Shenzhen are actual stocks (000001平安银行)
+            # This is a simplification - in practice you might need a lookup table
+            if symbol.startswith("000"):
+                # 000001 is 平安银行 (Shenzhen stock), not 上证指数
+                return f"sz{symbol}"
+            return f"sh{symbol}"
+        else:
+            return f"sz{symbol}"
 
     def __init__(self, config_path: Optional[str] = None):
         """Initialize data adapter with configuration
@@ -99,7 +126,7 @@ class DataAdapter:
         end_date: Optional[str] = None,
         use_cache: bool = True,
     ) -> pd.DataFrame:
-        """Fetch stock data from AKShare
+        """Fetch stock data from Sina Finance via AKShare
 
         Args:
             symbol: Stock code (e.g., "000001" for 平安银行)
@@ -127,11 +154,11 @@ class DataAdapter:
             if cached_df is not None:
                 return cached_df
 
-        # Fetch from AKShare
+        # Fetch from Sina Finance
+        sina_symbol = self._get_sina_symbol(symbol)
         try:
-            df = ak.stock_zh_a_hist(
-                symbol=symbol,
-                period="daily",
+            df = ak.stock_zh_a_daily(
+                symbol=sina_symbol,
                 start_date=start_date,
                 end_date=end_date,
                 adjust=self.adjust,
@@ -143,7 +170,6 @@ class DataAdapter:
             raise ValueError(f"No data returned for symbol {symbol}")
 
         # Preprocess
-        df = self._standardize_columns(df)
         df = self._set_date_index(df)
 
         # Save to cache
@@ -159,10 +185,10 @@ class DataAdapter:
         end_date: Optional[str] = None,
         use_cache: bool = True,
     ) -> pd.DataFrame:
-        """Fetch index data from AKShare
+        """Fetch index data from Sina Finance via AKShare
 
         Args:
-            symbol: Index code (e.g., "000001" for 上证指数)
+            symbol: Index code (e.g., "sh000001" for 上证指数, "sz399001" for 深证成指)
             start_date: Start date in format "YYYYMMDD" or "YYYY-MM-DD"
             end_date: End date in format "YYYYMMDD" or "YYYY-MM-DD"
             use_cache: Whether to use local cache
@@ -187,14 +213,13 @@ class DataAdapter:
             if cached_df is not None:
                 return cached_df
 
-        # Fetch from AKShare
+        # Fetch from Sina Finance
+        # For indices, use stock_zh_index_daily which supports sh/sz prefix
+        sina_symbol = symbol if symbol.startswith(("sh", "sz")) else self._get_sina_symbol(symbol)
         try:
-            df = ak.index_zh_a_hist(
-                symbol=symbol,
-                period="daily",
-                start_date=start_date,
-                end_date=end_date,
-            )
+            df = ak.stock_zh_index_daily(symbol=sina_symbol)
+            # Filter by date range
+            df = df[(df.index >= start_date) & (df.index <= end_date)]
         except Exception as e:
             raise RuntimeError(f"Failed to fetch index data for {symbol}: {e}")
 
@@ -202,7 +227,6 @@ class DataAdapter:
             raise ValueError(f"No data returned for index {symbol}")
 
         # Preprocess
-        df = self._standardize_columns(df)
         df = self._set_date_index(df)
 
         # Save to cache
