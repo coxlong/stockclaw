@@ -62,7 +62,7 @@ export default function ModelsPage() {
   };
 
   const handleDelete = async (modelId: string) => {
-    if (!confirm("Are you sure you want to delete this model?")) return;
+    if (!confirm("确定要删除此模型吗？")) return;
 
     try {
       await api.deleteModel(modelId);
@@ -86,29 +86,27 @@ export default function ModelsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Models</h1>
+          <h1 className="text-3xl font-bold">模型管理</h1>
           <p className="text-muted-foreground">
-            Manage GMM models for market state detection
+            管理用于市场状态检测的 GMM 模型
           </p>
         </div>
 
         <Dialog open={trainDialogOpen} onOpenChange={setTrainDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Train New Model
-            </Button>
-          </DialogTrigger>
+          <DialogTrigger render={<Button>
+            <Plus className="mr-2 h-4 w-4" />
+            训练新模型
+          </Button>} />
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>Train New GMM Model</DialogTitle>
+              <DialogTitle>训练新 GMM 模型</DialogTitle>
               <DialogDescription>
-                Train a new GMM model on stock data
+                使用股票数据训练新的 GMM 模型
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="trainSymbol">Symbol</Label>
+                <Label htmlFor="trainSymbol">股票代码</Label>
                 <Input
                   id="trainSymbol"
                   placeholder="000001"
@@ -118,7 +116,7 @@ export default function ModelsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="trainStartDate">Start Date</Label>
+                  <Label htmlFor="trainStartDate">开始日期</Label>
                   <Input
                     id="trainStartDate"
                     type="date"
@@ -127,7 +125,7 @@ export default function ModelsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="trainEndDate">End Date</Label>
+                  <Label htmlFor="trainEndDate">结束日期</Label>
                   <Input
                     id="trainEndDate"
                     type="date"
@@ -137,7 +135,7 @@ export default function ModelsPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="nComponents">Number of Components</Label>
+                <Label htmlFor="nComponents">组件数量</Label>
                 <Input
                   id="nComponents"
                   type="number"
@@ -152,10 +150,10 @@ export default function ModelsPage() {
               {training ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Training...
+                  训练中...
                 </>
               ) : (
-                "Train Model"
+                "训练模型"
               )}
             </Button>
           </DialogContent>
@@ -164,9 +162,9 @@ export default function ModelsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Saved Models</CardTitle>
+          <CardTitle>已保存的模型</CardTitle>
           <CardDescription>
-            {models.length} model{models.length !== 1 ? "s" : ""} available
+            共 {models.length} 个模型可用
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -177,18 +175,18 @@ export default function ModelsPage() {
           ) : models.length === 0 ? (
             <div className="flex h-32 flex-col items-center justify-center text-muted-foreground">
               <Brain className="mb-2 h-8 w-8" />
-              <p>No models yet. Train your first model to get started.</p>
+              <p>暂无模型。训练您的第一个模型开始使用。</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Model ID</TableHead>
-                  <TableHead>Symbol</TableHead>
-                  <TableHead>Components</TableHead>
-                  <TableHead>States</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>模型 ID</TableHead>
+                  <TableHead>股票代码</TableHead>
+                  <TableHead>组件数</TableHead>
+                  <TableHead>状态</TableHead>
+                  <TableHead>创建时间</TableHead>
+                  <TableHead className="text-right">操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -237,34 +235,34 @@ export default function ModelsPage() {
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>Model Details</DialogTitle>
+            <DialogTitle>模型详情</DialogTitle>
             <DialogDescription>
-              Detailed information about the GMM model
+              GMM 模型的详细信息
             </DialogDescription>
           </DialogHeader>
           {selectedModel && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-muted-foreground">Model ID</Label>
+                  <Label className="text-muted-foreground">模型 ID</Label>
                   <p className="font-mono text-sm">{selectedModel.model_id}</p>
                 </div>
                 <div>
-                  <Label className="text-muted-foreground">Symbol</Label>
+                  <Label className="text-muted-foreground">股票代码</Label>
                   <p>{selectedModel.symbol}</p>
                 </div>
                 <div>
-                  <Label className="text-muted-foreground">Components</Label>
+                  <Label className="text-muted-foreground">组件数</Label>
                   <p>{selectedModel.n_components}</p>
                 </div>
                 <div>
-                  <Label className="text-muted-foreground">Created</Label>
+                  <Label className="text-muted-foreground">创建时间</Label>
                   <p>{new Date(selectedModel.created_at).toLocaleString()}</p>
                 </div>
               </div>
 
               <div>
-                <Label className="text-muted-foreground">State Labels</Label>
+                <Label className="text-muted-foreground">状态标签</Label>
                 <div className="mt-1 flex gap-2">
                   {selectedModel.state_labels.map((label) => (
                     <Badge key={label} variant="outline">
@@ -275,7 +273,7 @@ export default function ModelsPage() {
               </div>
 
               <div>
-                <Label className="text-muted-foreground">Feature Names</Label>
+                <Label className="text-muted-foreground">特征名称</Label>
                 <div className="mt-1 flex flex-wrap gap-2">
                   {selectedModel.feature_names.map((name) => (
                     <Badge key={name} variant="secondary" className="text-xs">
@@ -287,7 +285,7 @@ export default function ModelsPage() {
 
               {selectedModel.parameters && (
                 <div>
-                  <Label className="text-muted-foreground">Parameters</Label>
+                  <Label className="text-muted-foreground">参数</Label>
                   <pre className="mt-1 rounded bg-muted p-2 text-xs">
                     {JSON.stringify(selectedModel.parameters, null, 2)}
                   </pre>

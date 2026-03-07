@@ -78,7 +78,7 @@ export default function StatusPage() {
 
       setPrediction(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to get prediction");
+      setError(err instanceof Error ? err.message : "获取预测失败");
     } finally {
       setLoading(false);
     }
@@ -101,19 +101,19 @@ export default function StatusPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Market Status</h1>
-          <p className="text-muted-foreground">Real-time market state detection</p>
+          <h1 className="text-3xl font-bold">市场状态</h1>
+          <p className="text-muted-foreground">实时市场状态检测</p>
         </div>
         <Badge variant={wsConnected ? "default" : "destructive"} className="gap-1">
           {wsConnected ? (
             <>
               <Wifi className="h-3 w-3" />
-              Connected
+              已连接
             </>
           ) : (
             <>
               <WifiOff className="h-3 w-3" />
-              Disconnected
+              已断开
             </>
           )}
         </Badge>
@@ -121,15 +121,15 @@ export default function StatusPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Market State Prediction</CardTitle>
+          <CardTitle>市场状态预测</CardTitle>
           <CardDescription>
-            Predict current market state using a trained GMM model
+            使用训练好的 GMM 模型预测当前市场状态
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="symbol">Symbol</Label>
+              <Label htmlFor="symbol">股票代码</Label>
               <Input
                 id="symbol"
                 placeholder="000001"
@@ -139,10 +139,10 @@ export default function StatusPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="modelId">Model ID</Label>
+              <Label htmlFor="modelId">模型 ID</Label>
               <Input
                 id="modelId"
-                placeholder="Enter model ID"
+                placeholder="输入模型 ID"
                 value={modelId}
                 onChange={(e) => setModelId(e.target.value)}
               />
@@ -153,12 +153,12 @@ export default function StatusPage() {
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Predicting...
+                预测中...
               </>
             ) : (
               <>
                 <Activity className="mr-2 h-4 w-4" />
-                Get Prediction
+                获取预测
               </>
             )}
           </Button>
@@ -174,7 +174,7 @@ export default function StatusPage() {
       {prediction && (
         <Card>
           <CardHeader>
-            <CardTitle>Prediction Result</CardTitle>
+            <CardTitle>预测结果</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center gap-4">
@@ -184,16 +184,16 @@ export default function StatusPage() {
                 </span>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Dominant State</p>
+                <p className="text-sm text-muted-foreground">主导状态</p>
                 <p className="text-2xl font-bold capitalize">{prediction.dominant_state}</p>
                 <p className="text-sm text-muted-foreground">
-                  Confidence: {(prediction.confidence * 100).toFixed(1)}%
+                  置信度: {(prediction.confidence * 100).toFixed(1)}%
                 </p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>State Probabilities</Label>
+              <Label>状态概率</Label>
               <div className="space-y-2">
                 {Object.entries(prediction.state_probabilities).map(([state, prob]) => (
                   <div key={state} className="flex items-center gap-2">
@@ -217,17 +217,17 @@ export default function StatusPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>State Legend</CardTitle>
-          <CardDescription>Understanding market states</CardDescription>
+          <CardTitle>状态说明</CardTitle>
+          <CardDescription>了解市场状态的含义</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-3">
             <div className="flex items-start gap-3">
               <div className="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center text-white font-bold">T</div>
               <div>
-                <p className="font-medium">Trend</p>
+                <p className="font-medium">趋势</p>
                 <p className="text-sm text-muted-foreground">
-                  Strong directional movement with momentum
+                  强劲的方向性走势，具有动量
                 </p>
               </div>
             </div>
@@ -235,9 +235,9 @@ export default function StatusPage() {
             <div className="flex items-start gap-3">
               <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">O</div>
               <div>
-                <p className="font-medium">Oscillation</p>
+                <p className="font-medium">震荡</p>
                 <p className="text-sm text-muted-foreground">
-                  Range-bound market with mean reversion
+                  区间震荡市场，具有均值回归特征
                 </p>
               </div>
             </div>
@@ -245,9 +245,9 @@ export default function StatusPage() {
             <div className="flex items-start gap-3">
               <div className="h-8 w-8 rounded-full bg-red-500 flex items-center justify-center text-white font-bold">R</div>
               <div>
-                <p className="font-medium">Risk</p>
+                <p className="font-medium">风险</p>
                 <p className="text-sm text-muted-foreground">
-                  High volatility, uncertain direction
+                  高波动性，方向不确定
                 </p>
               </div>
             </div>

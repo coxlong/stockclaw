@@ -13,12 +13,12 @@ import {
 import { cn } from "@/lib/utils";
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: LayoutDashboard },
-  { name: "Data", href: "/data", icon: Database },
-  { name: "Models", href: "/models", icon: Brain },
-  { name: "Backtest", href: "/backtest", icon: PlayCircle },
-  { name: "Results", href: "/results", icon: BarChart3 },
-  { name: "Status", href: "/status", icon: Activity },
+  { name: "仪表盘", href: "/", icon: LayoutDashboard },
+  { name: "数据查询", href: "/data", icon: Database },
+  { name: "模型管理", href: "/models", icon: Brain },
+  { name: "回测", href: "/backtest", icon: PlayCircle },
+  { name: "结果查看", href: "/results", icon: BarChart3 },
+  { name: "市场状态", href: "/status", icon: Activity },
 ];
 
 export function Sidebar() {
@@ -29,7 +29,7 @@ export function Sidebar() {
       <div className="flex h-16 items-center border-b px-6">
         <Link href="/" className="flex items-center gap-2">
           <Brain className="h-6 w-6" />
-          <span className="text-lg font-semibold">GMM Strategy</span>
+          <span className="text-lg font-semibold">GMM 交易策略</span>
         </Link>
       </div>
       <nav className="flex-1 space-y-1 p-4">
@@ -54,7 +54,7 @@ export function Sidebar() {
       </nav>
       <div className="border-t p-4">
         <div className="text-xs text-muted-foreground">
-          GMM Trading Strategy v1.0
+          GMM 交易策略 v1.0
         </div>
       </div>
     </div>

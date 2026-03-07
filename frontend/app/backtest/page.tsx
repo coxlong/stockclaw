@@ -104,24 +104,24 @@ export default function BacktestPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Backtest</h1>
+        <h1 className="text-3xl font-bold">回测</h1>
         <p className="text-muted-foreground">
-          Run strategy backtests with custom parameters
+          使用自定义参数运行策略回测
         </p>
       </div>
 
       {!taskId ? (
         <Card>
           <CardHeader>
-            <CardTitle>Backtest Configuration</CardTitle>
+            <CardTitle>回测配置</CardTitle>
             <CardDescription>
-              Configure the backtest parameters
+              配置回测参数
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
               <div className="space-y-2">
-                <Label htmlFor="symbol">Symbol</Label>
+                <Label htmlFor="symbol">股票代码</Label>
                 <Input
                   id="symbol"
                   placeholder="000001"
@@ -131,7 +131,7 @@ export default function BacktestPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="startDate">Start Date</Label>
+                <Label htmlFor="startDate">开始日期</Label>
                 <Input
                   id="startDate"
                   type="date"
@@ -141,7 +141,7 @@ export default function BacktestPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="endDate">End Date</Label>
+                <Label htmlFor="endDate">结束日期</Label>
                 <Input
                   id="endDate"
                   type="date"
@@ -153,7 +153,7 @@ export default function BacktestPage() {
 
             <div className="grid gap-4 md:grid-cols-3">
               <div className="space-y-2">
-                <Label htmlFor="initialCash">Initial Cash</Label>
+                <Label htmlFor="initialCash">初始资金</Label>
                 <Input
                   id="initialCash"
                   type="number"
@@ -165,7 +165,7 @@ export default function BacktestPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="commission">Commission</Label>
+                <Label htmlFor="commission">手续费率</Label>
                 <Input
                   id="commission"
                   type="number"
@@ -178,13 +178,13 @@ export default function BacktestPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="model">Model (Optional)</Label>
-                <Select value={selectedModel} onValueChange={setSelectedModel}>
+                <Label htmlFor="model">模型（可选）</Label>
+                <Select value={selectedModel} onValueChange={(v) => setSelectedModel(v || "")}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Auto-train new model" />
+                    <SelectValue placeholder="自动训练新模型" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Auto-train new model</SelectItem>
+                    <SelectItem value="">自动训练新模型</SelectItem>
                     {models.map((model) => (
                       <SelectItem key={model.model_id} value={model.model_id}>
                         {model.model_id} ({model.symbol})
@@ -203,12 +203,12 @@ export default function BacktestPage() {
               {submitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Submitting...
+                  提交中...
                 </>
               ) : (
                 <>
                   <Play className="mr-2 h-4 w-4" />
-                  Run Backtest
+                  运行回测
                 </>
               )}
             </Button>
@@ -217,16 +217,16 @@ export default function BacktestPage() {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>Backtest Progress</CardTitle>
+            <CardTitle>回测进度</CardTitle>
             <CardDescription>
-              Task ID: {taskId}
+              任务 ID: {taskId}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {taskStatus ? (
               <>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Status: {taskStatus.status}</span>
+                  <span className="text-sm font-medium">状态: {taskStatus.status}</span>
                   <span className="text-sm text-muted-foreground">
                     {taskStatus.progress.toFixed(0)}%
                   </span>
@@ -239,25 +239,25 @@ export default function BacktestPage() {
                 {taskStatus.status === "completed" && (
                   <div className="mt-4 rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
                     <p className="text-sm font-medium text-green-800 dark:text-green-200">
-                      Backtest completed successfully!
+                      回测成功完成！
                     </p>
-                    <Button asChild className="mt-2">
-                      <Link href={`/results?taskId=${taskId}`}>View Results</Link>
-                    </Button>
+                    <Link href={`/results?taskId=${taskId}`}>
+                      <Button className="mt-2">查看结果</Button>
+                    </Link>
                   </div>
                 )}
 
                 {taskStatus.status === "failed" && (
                   <div className="mt-4 rounded-lg bg-destructive/10 p-4">
                     <p className="text-sm font-medium text-destructive">
-                      Backtest failed. Please try again.
+                      回测失败，请重试。
                     </p>
                   </div>
                 )}
 
                 <Button variant="outline" onClick={handleReset} className="mt-4">
                   <RotateCcw className="mr-2 h-4 w-4" />
-                  Run Another Backtest
+                  运行另一个回测
                 </Button>
               </>
             ) : (
