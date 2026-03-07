@@ -1,0 +1,59 @@
+# GMM Adaptive Trading Strategy Configuration
+
+# Data settings
+data:
+  cache_dir: "./data/cache"
+  default_start_date: "2020-01-01"
+  default_end_date: "2024-01-01"
+  adjust: "qfq"  # 前复权
+
+# Feature extraction
+features:
+  rsi:
+    length: 14
+  macd:
+    fast: 12
+    slow: 26
+    signal: 9
+  bbands:
+    length: 20
+    std: 2
+  atr:
+    length: 14
+  stoch:
+    k: 14
+    d: 3
+  obv:
+    length: 20  # 用于计算斜率
+
+# GMM settings
+gmm:
+  n_components: 3
+  max_iter: 100
+  random_state: 42
+  model_path: "./data/models/gmm_model.pkl"
+
+# Position management
+position:
+  base_positions:
+    trend: 0.7      # 趋势市基础仓位 70%
+    oscillation: 0.3  # 震荡市基础仓位 30%
+    risk: 0.1       # 风险市基础仓位 10%
+  max_change_per_day: 0.2  # 单日最大仓位变化 20%
+  smoothing: true
+
+# Trading rules
+trading:
+  trend_following:
+    fast_ma: 10
+    slow_ma: 30
+  mean_reversion:
+    bbands_threshold: 0.05  # 触及布林带5%范围
+  risk_aversion:
+    stop_trading: true  # 风险市停止交易
+
+# Backtest settings
+backtest:
+  initial_cash: 100000
+  commission: 0.0003  # 万分之三
+  slippage: 0.001     # 千分之一
