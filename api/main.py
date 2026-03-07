@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import asyncio
 
-from api.routers import data, features, models, backtest, websocket
+from api.routers import data, features, models, backtest, websocket, analysis, strategy
 from api.middleware.error_handler import add_error_handlers
 from api.tasks.backtest_queue import init_queue, shutdown_queue
 
@@ -54,6 +54,8 @@ app.include_router(data.router, prefix="/api/data", tags=["data"])
 app.include_router(features.router, prefix="/api/features", tags=["features"])
 app.include_router(models.router, prefix="/api", tags=["models"])
 app.include_router(backtest.router, prefix="/api/backtest", tags=["backtest"])
+app.include_router(analysis.router, prefix="/api", tags=["analysis"])
+app.include_router(strategy.router, prefix="/api", tags=["strategy"])
 
 # WebSocket
 app.include_router(websocket.router, prefix="/ws")

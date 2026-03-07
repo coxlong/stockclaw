@@ -187,6 +187,71 @@ class BacktestResult(BaseModel):
     state_history: Optional[List[Dict[str, Any]]] = None
 
 
+# ============ Analysis Module Schemas ============
+
+class AnalyzeRequest(BaseModel):
+    """Market analysis request."""
+    symbol: str
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+
+
+class AnalyzeResponse(BaseModel):
+    """Market analysis response with data and state."""
+    symbol: str
+    start_date: str
+    end_date: str
+    data: List[OHLCVData]
+    state_probabilities: Dict[str, float]
+    dominant_state: str
+    confidence: float
+    recommended_position: int  # 0-100 percentage
+    stats: Dict[str, Any]
+
+
+# ============ Strategy Module Schemas ============
+
+class StrategyRunRequest(BaseModel):
+    """Strategy run request (train + backtest)."""
+    symbol: str
+    train_start_date: str
+    train_end_date: str
+    backtest_start_date: str
+    backtest_end_date: str
+    initial_cash: float = 100000.0
+    commission: float = 0.001
+    n_components: int = 3
+
+
+class StrategyTaskStatus(BaseModel):
+    """Strategy task status with phase."""
+    task_id: str
+    status: TaskStatus
+    progress: float
+    phase: str  # "training" | "backtest" | "completed"
+    current_operation: Optional[str] = None
+    created_at: str
+    updated_at: str
+
+
+class StrategySummary(BaseModel):
+    """Strategy summary for history list."""
+    strategy_id: str
+    symbol: str
+    train_period: str
+    backtest_period: str
+    total_return: float
+    sharpe_ratio: float
+    max_drawdown: float
+    created_at: str
+
+
+class StrategyResult(BacktestResult):
+    """Strategy result extends backtest result with model info."""
+    model_id: str
+    model_state_labels: List[str]
+
+
 # ============ Error Schemas ============
 
 class ErrorResponse(BaseModel):

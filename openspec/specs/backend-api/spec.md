@@ -1,8 +1,10 @@
 # backend-api Specification
 
 ## Purpose
-TBD - created by archiving change add-web-dashboard. Update Purpose after archive.
+RESTful API for the GMM adaptive trading strategy platform, providing data access, market analysis, and strategy validation.
+
 ## Requirements
+
 ### Requirement: Stock Data API
 The system SHALL provide an API endpoint to fetch stock or index historical data.
 
@@ -14,56 +16,53 @@ The system SHALL provide an API endpoint to fetch stock or index historical data
 - **WHEN** client sends GET request to `/api/data/index/{symbol}` with start_date and end_date parameters
 - **THEN** the system returns index OHLCV data in JSON format
 
-### Requirement: Features Calculation API
-The system SHALL provide an API endpoint to calculate technical indicators for given data.
+### Requirement: Combined Analyze API
+The system SHALL provide a single API endpoint that returns stock data along with market state analysis.
 
-#### Scenario: Calculate features
-- **WHEN** client sends POST request to `/api/features/calculate` with stock data
-- **THEN** the system returns calculated features (RSI, MACD, Bollinger Bands, etc.)
+#### Scenario: Analyze stock with market state
+- **WHEN** client sends POST request to `/api/analyze` with symbol and date range
+- **THEN** the system returns stock OHLCV data, current market state, state probabilities, and recommended position
 
-### Requirement: GMM Model Training API
-The system SHALL provide an API endpoint to train GMM models.
+#### Scenario: Auto-train model if not exists
+- **WHEN** analyzing a stock without existing model
+- **THEN** the system automatically trains a GMM model before returning analysis
 
-#### Scenario: Train new model
-- **WHEN** client sends POST request to `/api/model/train` with symbol, date range, and GMM parameters
-- **THEN** the system trains the model and returns model metadata
+### Requirement: Combined Strategy Run API
+The system SHALL provide a single API endpoint that trains a model and runs backtest in sequence.
 
-### Requirement: GMM Model Management API
-The system SHALL provide API endpoints to list, load, and delete saved models.
+#### Scenario: Train and backtest in one call
+- **WHEN** client sends POST request to `/api/strategy/run` with full configuration
+- **THEN** the system creates a task that first trains the model, then runs backtest
 
-#### Scenario: List saved models
-- **WHEN** client sends GET request to `/api/models`
-- **THEN** the system returns a list of saved models with metadata
+#### Scenario: Get strategy task status
+- **WHEN** client sends GET request to `/api/strategy/{task_id}/status`
+- **THEN** the system returns current status including which phase is running (training/backtest)
 
-#### Scenario: Load model
-- **WHEN** client sends GET request to `/api/model/{model_id}`
-- **THEN** the system returns the model details
+#### Scenario: Get strategy results
+- **WHEN** client sends GET request to `/api/strategy/{task_id}/results`
+- **THEN** the system returns complete results including model info and backtest metrics
 
-#### Scenario: Delete model
-- **WHEN** client sends DELETE request to `/api/model/{model_id}`
-- **THEN** the system removes the model file
+### Requirement: Strategy History API
+The system SHALL provide API endpoints for managing strategy execution history.
 
-### Requirement: Market State Prediction API
-The system SHALL provide an API endpoint to predict current market state using a trained model.
+#### Scenario: List strategy history
+- **WHEN** client sends GET request to `/api/strategy/history`
+- **THEN** the system returns list of executed strategies with summary metrics
 
-#### Scenario: Predict market state
-- **WHEN** client sends POST request to `/api/predict/state` with recent data and model_id
-- **THEN** the system returns state probabilities and dominant state label
+#### Scenario: Delete strategy from history
+- **WHEN** client sends DELETE request to `/api/strategy/history/{strategy_id}`
+- **THEN** the system removes the strategy from history
 
-### Requirement: Backtest Execution API
-The system SHALL provide an API endpoint to execute backtests asynchronously.
+### Requirement: Legacy Model and Backtest APIs
+The system provides legacy endpoints for direct model training and backtest execution.
 
-#### Scenario: Start backtest
-- **WHEN** client sends POST request to `/api/backtest/run` with strategy parameters
-- **THEN** the system creates a backtest task and returns task_id
+#### Scenario: Train model directly
+- **WHEN** client sends POST request to `/api/model/train`
+- **THEN** the system trains and returns model metadata
 
-#### Scenario: Get backtest status
-- **WHEN** client sends GET request to `/api/backtest/{task_id}/status`
-- **THEN** the system returns current task status and progress
-
-#### Scenario: Get backtest results
-- **WHEN** client sends GET request to `/api/backtest/{task_id}/results`
-- **THEN** the system returns complete backtest results including metrics and trades
+#### Scenario: Run backtest directly
+- **WHEN** client sends POST request to `/api/backtest/run`
+- **THEN** the system executes backtest and returns task_id
 
 ### Requirement: API Error Handling
 The system SHALL return consistent error responses for all API endpoints.

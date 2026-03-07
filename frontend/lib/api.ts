@@ -126,6 +126,71 @@ export interface BacktestResult {
   state_history?: Array<Record<string, unknown>>;
 }
 
+// Analysis interfaces
+export interface AnalyzeRequest {
+  symbol: string;
+  start_date?: string;
+  end_date?: string;
+}
+
+export interface AnalyzeResponse {
+  symbol: string;
+  start_date: string;
+  end_date: string;
+  data: OHLCVData[];
+  state_probabilities: Record<string, number>;
+  dominant_state: string;
+  confidence: number;
+  recommended_position: number;
+  stats: {
+    latest_price?: number;
+    change?: number;
+    change_percent?: number;
+    high?: number;
+    low?: number;
+    avg_volume?: number;
+    volatility?: number;
+  };
+}
+
+// Strategy interfaces
+export interface StrategyRunRequest {
+  symbol: string;
+  train_start_date: string;
+  train_end_date: string;
+  backtest_start_date: string;
+  backtest_end_date: string;
+  initial_cash: number;
+  commission: number;
+  n_components: number;
+}
+
+export interface StrategyTaskStatus {
+  task_id: string;
+  status: string;
+  progress: number;
+  phase: string;
+  current_operation?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StrategySummary {
+  strategy_id: string;
+  symbol: string;
+  train_period: string;
+  backtest_period: string;
+  total_return: number;
+  sharpe_ratio: number;
+  max_drawdown: number;
+  created_at: string;
+}
+
+export interface StrategyResult extends BacktestResult {
+  model_id: string;
+  model_state_labels: string[];
+}
+
 // API client
 export const api = {
   // Data endpoints
@@ -230,5 +295,52 @@ export const api = {
       method: "POST",
     });
     if (!response.ok) throw new Error(`Failed to cancel task: ${response.statusText}`);
+  },
+
+  // Analysis endpoints
+  async analyzeStock(request: AnalyzeRequest): Promise<AnalyzeResponse> {
+    const response = await fetch(`${API_BASE_URL}/api/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    });
+    if (!response.ok) throw new Error(`Failed to analyze stock: ${response.statusText}`);
+    return response.json();
+  },
+
+  // Strategy endpoints
+  async runStrategy(request: StrategyRunRequest): Promise<StrategyTaskStatus> {
+    const response = await fetch(`${API_BASE_URL}/api/strategy/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    });
+    if (!response.ok) throw new Error(`Failed to run strategy: ${response.statusText}`);
+    return response.json();
+  },
+
+  async getStrategyStatus(taskId: string): Promise<StrategyTaskStatus> {
+    const response = await fetch(`${API_BASE_URL}/api/strategy/${taskId}/status`);
+    if (!response.ok) throw new Error(`Failed to get strategy status: ${response.statusText}`);
+    return response.json();
+  },
+
+  async getStrategyResults(taskId: string): Promise<StrategyResult> {
+    const response = await fetch(`${API_BASE_URL}/api/strategy/${taskId}/results`);
+    if (!response.ok) throw new Error(`Failed to get strategy results: ${response.statusText}`);
+    return response.json();
+  },
+
+  async getStrategyHistory(): Promise<StrategySummary[]> {
+    const response = await fetch(`${API_BASE_URL}/api/strategy/history`);
+    if (!response.ok) throw new Error(`Failed to get strategy history: ${response.statusText}`);
+    return response.json();
+  },
+
+  async deleteStrategyFromHistory(strategyId: string): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/api/strategy/history/${strategyId}`, {
+      method: "DELETE",
+    });
+    if (!response.ok) throw new Error(`Failed to delete strategy: ${response.statusText}`);
   },
 };

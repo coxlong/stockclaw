@@ -1,6 +1,6 @@
 "use client";
 
-import { Sidebar } from "./Sidebar";
+import { TopNavigation } from "./TopNavigation";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -8,9 +8,9 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-    <div className="flex h-screen w-full overflow-hidden">
-      <Sidebar />
-      <main className="flex-1 overflow-auto">
+    <div className="flex min-h-screen w-full flex-col">
+      <TopNavigation />
+      <main className="flex-1">
         <div className="container mx-auto p-6">{children}</div>
       </main>
     </div>
